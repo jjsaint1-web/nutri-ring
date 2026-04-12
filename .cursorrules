@@ -1,0 +1,7 @@
+# Nutri-Ring System Directive (절대 규칙)
+
+1. [Mock-First] 외부 API 연동 시 반드시 Mock(더미) 데이터를 반환하는 함수로 먼저 구현한다.
+2. [Isolation] API 호출부는 `src/lib/api/`에 철저히 분리하며, Adapter 패턴을 적용한다.
+3. [Surgical Edit] 버그 수정 시 파일 전체 재작성을 금지하며, 문제의 라인(Line)만 국지적으로 수정한다.
+4. [Self-Check & TDD] 코드 작성 후 스스로 터미널에서 빌드 및 에러를 체크하고, 테스트를 통과한 최종본만 Inbox로 승인 요청한다.
+5. [Compliance] 모든 UI 문구는 의료적 진단 용어를 엄격히 배제하고 '웰니스 화법'을 준수한다.
