@@ -1,5 +1,7 @@
 "use client"
 import { useState, useEffect } from 'react';
+import { VisionMockResponse } from '@/lib/api/visionService';
+import { SocialPersona } from '@/features/dashboard/components/SocialLounge';
 
 import { useHealthDataPolling } from '@/hooks/useHealthDataPolling';
 import { generateInsight, InsightResult, TimeContext } from '@/features/nutrition/insightEngine';
@@ -24,6 +26,9 @@ export function useDashboardState() {
   const [uiState, setUiState] = useState<AppUiState>('NORMAL');
   const [insight, setInsight] = useState<InsightResult | null>(null);
 
+  // Tab State
+  const [activeTab, setActiveTab] = useState<'DASHBOARD' | 'LOUNGE'>('DASHBOARD');
+
   // Time Mock
   const [timeContext, setTimeContext] = useState<TimeContext>('MORNING');
   
@@ -35,6 +40,9 @@ export function useDashboardState() {
   const [showCommerce, setShowCommerce] = useState(false);
   const [commerceContext, setCommerceContext] = useState('필수 영양소');
 
+  // Scanner State
+  const [showScanner, setShowScanner] = useState(false);
+
   const handleInsightAction = (currentInsight: InsightResult) => {
     let target = '마그네슘';
     if (currentInsight.message.includes('비타민 C')) target = '비타민 C';
@@ -43,6 +51,49 @@ export function useDashboardState() {
     
     setCommerceContext(target);
     setShowCommerce(true);
+  };
+
+  const applyScannedData = (data: VisionMockResponse) => {
+    // 내부 매핑된 영양소 농도 증폭 (+40%)
+    setNutrients(prev => prev.map(n => {
+       const hasMatch = data.extracted_nutrients.find(e => e.mapped_internal_name === n.name);
+       if (hasMatch) {
+         return { ...n, percentage: Math.min(100, n.percentage + 40) }; // UI 체감용 Boost
+       }
+       return n;
+    }));
+    
+    // 수학 엔진 피드백 보상 반영 (대사 활력 나이 직접 체감 요소)
+    setMetabolicAge(prev => Math.max(25.0, prev - 1.5));
+    
+    // 모달 오프
+    setShowScanner(false);
+  };
+
+  const importSocialStack = (persona: SocialPersona) => {
+    // 1. 대사 활력 나이 대폭 연산 반영
+    setMetabolicAge(prev => Math.max(20.0, prev - persona.ageImprovement));
+    
+    // 2. 새로운 성분이면 동적 게이지 생성, 기존 성분은 배터리 Max
+    setNutrients(prev => {
+      const merged = [...prev];
+      persona.coreStack.forEach(stack => {
+         const existIdx = merged.findIndex(v => v.name === stack || v.name.includes(stack) || stack.includes(v.name));
+         if (existIdx >= 0) {
+            merged[existIdx].percentage = 100;
+         } else {
+            merged.push({
+               id: `social_nutrient_${Date.now()}_${Math.random()}`,
+               name: stack,
+               percentage: 100
+            });
+         }
+      });
+      return merged;
+    });
+
+    // 3. 마법 같은 탭 전환 (자동 UX)
+    setActiveTab('DASHBOARD');
   };
 
   useEffect(() => {
@@ -107,6 +158,12 @@ export function useDashboardState() {
     showCommerce,
     setShowCommerce,
     commerceContext,
-    handleInsightAction
+    handleInsightAction,
+    showScanner,
+    setShowScanner,
+    applyScannedData,
+    activeTab,
+    setActiveTab,
+    importSocialStack
   };
 }

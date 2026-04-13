@@ -6,6 +6,8 @@ import { FluidGaugeBar } from '@/features/dashboard/components/FluidGaugeBar';
 import { SensorSimulatorPanel } from '@/features/dashboard/components/SensorSimulatorPanel';
 import { MetabolicInsightCard } from '@/features/dashboard/components/MetabolicInsightCard';
 import { CommerceBottomSheet } from '@/features/commerce/components/CommerceBottomSheet';
+import { OcrScanner } from '@/features/dashboard/components/OcrScanner';
+import { SocialLounge } from '@/features/dashboard/components/SocialLounge';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function DashboardPage() {
@@ -13,35 +15,85 @@ export default function DashboardPage() {
 
   return (
     <main className="container max-w-lg mx-auto py-10 px-4 h-full relative min-h-screen pb-32">
-      <MetabolicAgeHeader 
-        chrono={state.chronologicalAge} 
-        metabolic={state.metabolicAge} 
-        onSecretTap={state.handleSecretTap} 
-      />
       
-      <div className="bg-card p-6 rounded-2xl border shadow-sm mb-8">
-        <h2 className="text-lg font-bold mb-6 tracking-tight">영양 대사 충족도</h2>
-        {state.nutrients.map(nut => (
-          <FluidGaugeBar key={nut.id} name={nut.name} percentage={nut.percentage} />
-        ))}
+      {/* 탭 네비게이션 */}
+      <div className="flex bg-card p-1 rounded-2xl border shadow-inner mb-8">
+         <button 
+           id="tab-dashboard"
+           onClick={() => state.setActiveTab('DASHBOARD')}
+           className={`flex-1 py-3 text-sm font-black rounded-xl transition-all ${state.activeTab === 'DASHBOARD' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground'}`}
+         >
+            내 대시보드
+         </button>
+         <button 
+           id="tab-lounge"
+           onClick={() => state.setActiveTab('LOUNGE')}
+           className={`flex-1 py-3 text-sm font-black rounded-xl transition-all ${state.activeTab === 'LOUNGE' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground'}`}
+         >
+            라운지 피드 🕵️
+         </button>
       </div>
 
-      {/* 실시간 인사이트 엔진 카드 */}
       <AnimatePresence mode="wait">
-        {state.insight && state.uiState !== 'SICK_WARNING' && (
-          <MetabolicInsightCard 
-            insight={state.insight} 
-            onActionClick={() => state.handleInsightAction(state.insight!)} 
-          />
+        {state.activeTab === 'DASHBOARD' ? (
+          <motion.div 
+            key="dashboard-view"
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 10 }}
+            className="flex flex-col"
+          >
+            <MetabolicAgeHeader 
+              chrono={state.chronologicalAge} 
+              metabolic={state.metabolicAge} 
+              onSecretTap={state.handleSecretTap} 
+            />
+            
+            <div className="bg-card p-6 rounded-2xl border shadow-sm mb-8">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-lg font-bold tracking-tight">영양 대사 충족도</h2>
+                <button id="btn-open-scanner" onClick={() => state.setShowScanner(true)} className="text-xs bg-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-full font-bold shadow-sm hover:bg-emerald-500/30 transition-colors">
+                  📷 영문 라벨 AI 스캔
+                </button>
+              </div>
+              
+              {state.nutrients.map(nut => (
+                <FluidGaugeBar key={nut.id} name={nut.name} percentage={nut.percentage} />
+              ))}
+            </div>
+
+            {/* 실시간 인사이트 엔진 카드 */}
+            <AnimatePresence mode="wait">
+              {state.insight && state.uiState !== 'SICK_WARNING' && (
+                <MetabolicInsightCard 
+                  insight={state.insight} 
+                  onActionClick={() => state.handleInsightAction(state.insight!)} 
+                />
+              )}
+            </AnimatePresence>
+
+            {/* 테스트 모의 주입 (Verification Buttons) */}
+            <div className="flex flex-wrap gap-2 justify-center mb-10 opacity-80">
+              <button id="btn-alert" onClick={state.triggerNutrientAlert} className="text-xs font-semibold bg-secondary hover:bg-secondary/80 px-3 py-2 rounded-lg transition">Test: 농도 30% 이하 폭락</button>
+              <button id="btn-sick" onClick={state.triggerSickMode} className="text-xs font-semibold bg-rose-950/40 text-rose-400 hover:bg-rose-900/50 px-3 py-2 rounded-lg transition">Test: 고열/스트레스 발생</button>
+              <button onClick={state.resolveModals} className="text-xs font-semibold bg-emerald-950/40 text-emerald-400 hover:bg-emerald-900/50 px-3 py-2 rounded-lg transition">Test: 상태 정상화</button>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div 
+            key="lounge-view"
+            initial={{ opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -10 }}
+          >
+            <div className="mb-6 px-2">
+               <h2 className="text-2xl font-black mb-2">Social Stack Lounge</h2>
+               <p className="text-muted-foreground text-sm">극강의 생산성, 다른 치열한 프로들의 영양 루틴 조합을 원터치로 훔쳐오세요.</p>
+            </div>
+            <SocialLounge onCopyStack={state.importSocialStack} />
+          </motion.div>
         )}
       </AnimatePresence>
-
-      {/* 테스트 모의 주입 (Verification Buttons) */}
-      <div className="flex flex-wrap gap-2 justify-center mb-10 opacity-80">
-        <button id="btn-alert" onClick={state.triggerNutrientAlert} className="text-xs font-semibold bg-secondary hover:bg-secondary/80 px-3 py-2 rounded-lg transition">Test: 농도 30% 이하 폭락</button>
-        <button id="btn-sick" onClick={state.triggerSickMode} className="text-xs font-semibold bg-rose-950 px-3 py-2 rounded-lg text-rose-200 transition">Test: 고열/스트레스 발생</button>
-        <button id="btn-resolve" onClick={state.resolveModals} className="text-xs font-semibold bg-emerald-950 px-3 py-2 rounded-lg text-emerald-200 transition">Test: 상태 정상화</button>
-      </div>
 
       {/* 1우선순위: Condition Filter Modal (감기/몸살 엣지케이스 차단 우선) */}
       <AnimatePresence>
@@ -121,6 +173,16 @@ export default function DashboardPage() {
            <CommerceBottomSheet 
              onClose={() => state.setShowCommerce(false)} 
              nutrientContext={state.commerceContext}
+           />
+        )}
+      </AnimatePresence>
+
+      {/* AI OCR Scanner 모달 */}
+      <AnimatePresence>
+        {state.showScanner && (
+           <OcrScanner 
+             onClose={() => state.setShowScanner(false)} 
+             onApply={state.applyScannedData}
            />
         )}
       </AnimatePresence>
