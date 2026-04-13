@@ -1,0 +1,17 @@
+{
+  "name": "Nutri-Ring Health",
+  "short_name": "Nutri-Ring",
+  "description": "AI-driven metabolic synchronization with Galaxy Ring",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}
